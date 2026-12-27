@@ -1,0 +1,59 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://eduwbyxvlxmdswleobku.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Recuperar acceso · The Odyssey</title><style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#244664,#091525);min-height:100vh;margin:0;padding:9vh 16px;font:16px/1.55 system-ui;color:#25314b}main{margin:auto;max-width:465px;background:#faedce;padding:clamp(18px,5vw,36px);border:4px double #b69457}small,h1{font-family:Georgia,serif}small{letter-spacing:2px}h1{margin:10px 0;line-height:1.1;font-weight:normal}input,button,a{font:inherit;display:block;width:100%;padding:11px;border:1px solid #796441;border-radius:5px;margin:5px 0 15px;background:#fffcf4;color:inherit}button,a{background:#183358;color:white;text-align:center;cursor:pointer}button:disabled{opacity:.6}[hidden]{display:none}summary{cursor:pointer}#msg{color:#852510}
+</style></head><body><main><small>WINTER ARC · THE ODYSSEY</small><h1 id="title">Recuperar acceso</h1>
+<form id="change">
+<div id="manual"><p>Copia el enlace del botón de recuperación de tu correo sin abrirlo y pégalo aquí. No lo compartas.</p><label>Enlace de recuperación<input id="link" type="password" autocomplete="off" required></label></div>
+<label>Nueva contraseña de Winter Arc<input type="password" id="pwd" minlength="12" autocomplete="new-password" required></label>
+<label>Repite la contraseña<input type="password" id="again" minlength="12" autocomplete="new-password" required></label>
+<p>Usa al menos 12 caracteres. Tu frase de sincronización y tu partida se conservan.</p>
+<button>Guardar contraseña</button></form>
+<div id="done" hidden><p>Tu contraseña se actualizó. Vuelve a la pestaña donde tienes tu progreso e inicia sesión en Sincronización privada.</p><a href="./">Volver a The Odyssey</a></div>
+<p role="status" id="msg"></p>
+<details id="more"><summary>Solicitar otro correo</summary><form id="request"><label>Correo de Winter Arc<input type="email" id="email" autocomplete="email" required></label><button>Enviar enlace</button></form></details>
+</main><script>
+'use strict';
+if(window.top!==window.self)throw Error('frame');
+const el=id=>document.getElementById(id),root='https://eduwbyxvlxmdswleobku.supabase.co/auth/v1/',key='sb_publishable_ZTLEHt4Q7C3Elp0oLojM8A_AB5JvKW-';
+let token='';
+function ready(value){
+ if(!value)throw Error('invalid');
+ token=value;el('manual').hidden=true;el('link').required=false;el('link').value='';el('title').textContent='Elige tu nueva contraseña';
+}
+const params=new URLSearchParams(location.hash.slice(1));
+history.replaceState(null,'',location.pathname);
+if(params.get('type')==='recovery'&&params.has('access_token'))ready(params.get('access_token'));
+if(params.has('error'))el('msg').textContent='Enlace vencido o inválido. Solicita otro correo.';
+params.delete('access_token');params.delete('refresh_token');
+async function auth(path,body,access){
+ const headers={apikey:key,'Content-Type':'application/json'};
+ if(access)headers.Authorization='Bearer '+access;
+ const res=await fetch(root+path,{method:access?'PUT':'POST',headers,body:JSON.stringify(body),credentials:'omit',cache:'no-store',redirect:'error'});
+ if(!res.ok)throw Error(res.status===429?'limit':res.status>=500?'server':'invalid');
+ return res.json()
+}
+for(const form of document.forms)form.onsubmit=async e=>{
+ e.preventDefault();
+ const btn=form.querySelector('button'),msg=el('msg');
+ if(btn.disabled)return;
+ btn.disabled=true;msg.textContent='Un momento…';
+ try{
+  if(form.id==='request'){
+   await auth('recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:el('email').value.trim()});
+   msg.textContent='Si la cuenta existe, revisa tu correo. Copia el enlace más reciente sin abrirlo y pégalo en esta página.';
+   token='';el('manual').hidden=false;el('link').required=true;el('change').reset();return
+  }
+  const password=el('pwd').value;
+  if(password!==el('again').value){msg.textContent='Las contraseñas no coinciden.';return}
+  if(!token){
+   const u=new URL(el('link').value.trim()),hash=u.searchParams.get('token');
+   if(u.origin+u.pathname!==root+'verify'||u.searchParams.get('type')!=='recovery'||!hash)throw Error('invalid');
+   ready((await auth('verify',{token_hash:hash,type:'recovery'})).access_token)
+  }
+  await auth('user',{password},token);
+  token='';form.reset();form.hidden=true;el('more').hidden=true;el('title').textContent='Acceso actualizado';el('done').hidden=false;msg.textContent=''
+ }catch(err){msg.textContent=err.message==='limit'?'Espera unos minutos antes de reintentar.':err instanceof TypeError&&err.message.includes('fetch')||err.message==='server'?'No se pudo conectar. Inténtalo de nuevo.':token?'No se pudo guardar. Prueba otra contraseña o solicita un enlace nuevo.':'Usa el enlace original de recuperación más reciente o solicita otro correo.'}
+ finally{btn.disabled=false}
+}
+</script></body></html>
