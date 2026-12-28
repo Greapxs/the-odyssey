@@ -1,7 +1,7 @@
 /* WA-PWA · service worker generado por build-pwa.js. No editar a mano:
  * cualquier cambio de contenido cambia la versión y, con ella, el nombre de la caché. */
 'use strict';
-const WA = { scopeId: "the-odyssey", version: "bea3a36b579c", assets: [
+const WA = { scopeId: "the-odyssey", version: "1aa785e0721b", assets: [
   {
     "path": "icons/apple-touch-icon-180.png",
     "size": 30472,
@@ -24,8 +24,8 @@ const WA = { scopeId: "the-odyssey", version: "bea3a36b579c", assets: [
   },
   {
     "path": "index.html",
-    "size": 766349,
-    "sha256": "9b4d6bec814b456d02f896bbbb48d1cfbb1268fd43d062bdb166bf3c5c15620c"
+    "size": 770105,
+    "sha256": "1aa785e0721b0e696297b004f578589986319165b0b9d8250dbc35ca98b32566"
   },
   {
     "path": "manifest.webmanifest",
